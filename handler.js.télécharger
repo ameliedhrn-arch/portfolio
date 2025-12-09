@@ -1,0 +1,167 @@
+// javascript for the print view
+////******************
+//************PAGED JS
+//********************
+
+class Handler extends Paged.Handler {
+	  constructor(chunker, polisher, caller) {
+
+	    super(chunker, polisher, caller);
+
+	  }
+	  beforeParsed(content) {
+
+    	// Adjusts the headers by adding a non-breaking space after
+    	// all the prepositions listed, and without any whitelisted
+		// word.
+		if( window.hyphenate ){
+			$('p, a, h1, h2, h3, h4, h5, h6, em, i, b, span').hyphenate('fr');
+		}
+
+		if( window.ragadjust ){
+
+			let meta = document.getElementsByTagName("meta");
+			let elem = meta["raga_elements"].content === "" ? 'p,h1,h2,h3,h4,h5,h6' : meta["raga_elements"].content ;
+			let method = meta["raga_methods"].content === "" ? ['all'] : meta["raga_methods"].content.split(",");
+			if(meta["raga_exceptions"]){
+				let exception = meta["raga_exceptions"].content === "" ? [] : meta["raga_exceptions"].content.split(",") ;
+				ragadjust(elem, method, exception, content);
+			}else{
+				ragadjust(elem, method);
+			}
+
+		}
+
+			let chapters = content.querySelectorAll(".chapter");
+			chapters.forEach(function(chapter){
+				let imgs = chapter.querySelectorAll('img');
+				imgs.forEach((img) => {
+					let slug = $(chapter).attr("class").split(" ")[1].split("contrib-")[1];
+					let url = window.location.href;
+					let name = img.src;
+					img.removeAttribute("height");
+					img.src=name;
+				});
+				let notes = chapter.querySelectorAll('a');
+				// notes.forEach((note) => {
+				// 	// Récupère la valeur du href
+				// 	let hrefValue = note.getAttribute('href');
+				//
+				// 	// Crée une balise span avec la classe "footnote" et le href à l'intérieur
+				// 	let span = document.createElement('span');
+				// 	span.classList.add('footnote');
+				// 	span.textContent = hrefValue;
+				//
+				// 	// Récupère le contenu texte de la balise <a>
+				// 	let noteContent = note.textContent;
+				//
+				// 	// Crée un noeud texte pour remplacer la balise <a>
+				// 	let textNode = document.createTextNode(noteContent);
+				//
+				// 	// Remplace la balise <a> par son contenu texte
+				// 	note.parentNode.replaceChild(textNode, note);
+				//
+				// 	// Insère la balise span après le texte
+				// 	textNode.after(span);
+				// });
+
+				// Sélectionne le contenu HTML où tu veux faire la transformation
+				// Récupère le contenu HTML de l'élément avec la classe "content-projet"
+				var contentElement = chapter;
+				var content = contentElement.innerHTML; // Le corps de la page par exemple
+
+				// Expression régulière pour capturer les phrases entre ((( et )))
+				var regex = /\(\(\((.*?)\)\)\)/g;
+
+				// Remplacement avec le modèle HTML
+				var newContent = content.replace(regex, function(match, p1) {
+				    return `
+				    <span class="footnote">
+							 ${p1.trim()}
+				    </span>`;
+				});
+
+				// Remplace le contenu original par le nouveau contenu transformé
+				contentElement.innerHTML = newContent;
+
+			});
+
+			// Ré écriture des notes
+
+
+	  }
+
+	  afterParsed(parsed) {
+
+
+	  }
+
+	  //note de bas de page
+	  afterRendered(page) {
+	    $("a[data-id]").each(function(){
+	    	let slug = $(this.offsetParent).find(".chapter").attr("class").split(" ")[1].split("contrib-")[1];
+
+	    	let v = $(this).data("id");
+	    	$(this).attr("href", "#"+slug+"-"+v);
+	    	$(this).addClass("ref-superscript")
+	    });
+
+	  }
+
+		afterPageLayout(pageElement, page, breakToken, pages){
+
+			if (page.position % 2 == 0){
+				console.log(page.position);
+				if (page.position >= 178){
+				
+				}else if (page.position >= 98){
+					let imagemarge = document.createElement("img");
+					imagemarge.className='imagemarge';
+					imagemarge.src="http://benjamindumond.fr/dcn2024/home/bdn-2024/bio"+chiffreimagemarge+".png";
+					let cible = pageElement.querySelectorAll(".pagedjs_page_content");
+					cible[0].appendChild(imagemarge);
+					chiffreimagemarge+=1;
+				}else if (page.position >= 60){
+					let imagemarge = document.createElement("img");
+					imagemarge.className='imagemarge';
+					imagemarge.src="http://benjamindumond.fr/dcn2024/home/bdn-2024/low"+chiffreimagemarge+".png";
+					let cible = pageElement.querySelectorAll(".pagedjs_page_content");
+					cible[0].appendChild(imagemarge);
+					chiffreimagemarge+=1;
+				}else if (page.position >= 18){
+					let imagemarge = document.createElement("img");
+					imagemarge.className='imagemarge';
+					imagemarge.src="http://benjamindumond.fr/dcn2024/home/bdn-2024/logi"+chiffreimagemarge+".png";
+					let cible = pageElement.querySelectorAll(".pagedjs_page_content");
+					cible[0].appendChild(imagemarge);
+					chiffreimagemarge+=1;
+				}
+			}
+
+			if (chiffreimagemarge>15){
+				chiffreimagemarge=1;
+			}
+		};
+
+		afterRendered(pages){
+			$("a[data-id]").each(function(){
+				let slug = $(this.offsetParent).find(".chapter").attr("class").split(" ")[1].split("contrib-")[1];
+
+				let v = $(this).data("id");
+				$(this).attr("href", "#"+slug+"-"+v);
+				$(this).addClass("ref-superscript")
+			});
+			//
+			// const pagessupp = [2, 3, 4, 4];
+			//
+			// pages.forEach(function callback(value, index) {
+			// 	if (pagessupp.includes(index)) {
+			// 		value.destroy();
+			// 	}
+			// });
+
+		}
+
+}
+
+Paged.registerHandlers(Handler);
